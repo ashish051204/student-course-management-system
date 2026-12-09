@@ -164,7 +164,6 @@ Generate a random key using:
 python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-Do not upload the `.env` file to GitHub.
 
 ### Step 5: Initialize the Database
 
