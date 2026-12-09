@@ -71,7 +71,7 @@ student-course-management-system/
 ├── README.md
 ├── .gitignore
 │
-└── .env                  # Created locally; not committed to Git
+└── .env               
 ```
 
 ## 5. Database Design
