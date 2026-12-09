@@ -1,18 +1,17 @@
-
 # Student and Course Management System
 
-A backend application developed using **Python, FastAPI, SQLAlchemy, and SQLite** to manage students, courses, and user authentication with role-based access control.
+A backend application developed using **Python, FastAPI, SQLAlchemy, and SQLite** to manage students, courses, and user authentication with role-based access control (RBAC).
 
 ## 1. Project Overview
 
-The Student and Course Management System provides APIs to manage student records and their associated courses.
+The Student and Course Management System provides REST APIs to manage student records and their associated courses.
 
 The application supports two user roles:
 
 - **Admin:** Can create, view, update, and delete courses and student records.
 - **Student:** Can view their own profile and associated course information.
 
-JWT-based authentication is used to secure the API endpoints.
+JWT-based authentication secures protected API endpoints.
 
 ## 2. Technologies Used
 
@@ -25,7 +24,8 @@ JWT-based authentication is used to secure the API endpoints.
 | Pydantic | Data validation |
 | JWT | Authentication |
 | pwdlib | Password hashing |
-| Swagger UI | API testing |
+| python-dotenv | Environment variable management |
+| Swagger UI | API documentation and testing |
 
 ## 3. Project Features
 
@@ -35,6 +35,7 @@ JWT-based authentication is used to secure the API endpoints.
 - Retrieve a course by ID.
 - Update course details.
 - Delete courses.
+- Prevent deletion of courses with enrolled students.
 
 ### Student Management
 - Add students with course assignment.
@@ -45,30 +46,32 @@ JWT-based authentication is used to secure the API endpoints.
 - Delete student records.
 
 ### Authentication and Authorization
-- Admin and Student registration.
+- Student registration.
+- Admin account creation.
 - Login using email and password.
 - JWT access token generation.
-- Password hashing.
+- Secure password hashing.
 - Role-based API access.
 - Students can only view their own information.
 
 ## 4. Project Structure
 
 ```text
-Student and Course Management System/
+student-course-management-system/
 │
-├── venv/
-│
+├── main.py
 ├── database.py
 ├── models.py
 ├── schemas.py
 ├── auth.py
-├── main.py
 ├── create_admin.py
 │
 ├── schema.sql
 ├── requirements.txt
-└── README.md
+├── README.md
+├── .gitignore
+│
+└── .env                  # Created locally; not committed to Git
 ```
 
 ## 5. Database Design
@@ -78,7 +81,8 @@ The application uses SQLite with three main tables.
 ### Courses Table
 
 | Column | Data Type | Constraint |
-| course_id | INTEGER | Primary Key |
+|---|---|---|
+| course_id | INTEGER | Primary Key, Auto Increment |
 | course_name | VARCHAR(255) | NOT NULL |
 | course_code | VARCHAR(50) | UNIQUE, NOT NULL |
 | course_duration | INTEGER | NOT NULL |
@@ -86,33 +90,42 @@ The application uses SQLite with three main tables.
 ### Students Table
 
 | Column | Data Type | Constraint |
-| student_id | INTEGER | Primary Key |
+|---|---|---|
+| student_id | INTEGER | Primary Key, Auto Increment |
 | name | VARCHAR(255) | NOT NULL |
 | email | VARCHAR(255) | UNIQUE, NOT NULL |
-| course_id | INTEGER | Foreign Key |
+| course_id | INTEGER | Foreign Key, NOT NULL |
 
 ### Users Table
 
 | Column | Data Type | Constraint |
-| user_id | INTEGER | Primary Key |
+|---|---|---|
+| user_id | INTEGER | Primary Key, Auto Increment |
 | username | VARCHAR(255) | UNIQUE, NOT NULL |
 | email | VARCHAR(255) | UNIQUE, NOT NULL |
 | hashed_password | VARCHAR(255) | NOT NULL |
 | role | VARCHAR(50) | NOT NULL |
-| student_id | INTEGER | Unique Foreign Key, Nullable |
+| student_id | INTEGER | UNIQUE, Nullable, Foreign Key |
+
+### Database Relationships
+
+- One course can have multiple students.
+- Each student belongs to one course.
+- A student user account is linked to a student record.
+- The `users` table stores authentication details and user roles.
 
 ## 6. Installation and Setup
 
 ### Step 1: Clone the Repository
 
 ```bash
-git clone <your-github-repository-url>
+git clone https://github.com/ashish051204/student-course-management-system.git
 ```
 
 Navigate into the project directory:
 
 ```bash
-cd Student-and-Course-Management-System
+cd student-course-management-system
 ```
 
 ### Step 2: Create a Virtual Environment
@@ -123,9 +136,9 @@ python -m venv venv
 
 Activate the virtual environment.
 
-For Windows:
+**Windows:**
 
-```bash
+```powershell
 venv\Scripts\activate
 ```
 
@@ -135,9 +148,33 @@ venv\Scripts\activate
 python -m pip install -r requirements.txt
 ```
 
-### Step 4: Create the Admin Account
+### Step 4: Configure Environment Variables
 
-Run the following command:
+Create a `.env` file in the project root directory.
+
+Add a securely generated secret key:
+
+```env
+SECRET_KEY=your_generated_secret_key
+```
+
+Generate a random key using:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+Do not upload the `.env` file to GitHub.
+
+### Step 5: Initialize the Database
+
+Run the following command to create the database tables:
+
+```bash
+python -c "from database import Base, engine; import models; Base.metadata.create_all(bind=engine)"
+```
+
+### Step 6: Create the Admin Account
 
 ```bash
 python create_admin.py
@@ -145,7 +182,7 @@ python create_admin.py
 
 Enter the admin username, email, and password when prompted.
 
-### Step 5: Run the Application
+### Step 7: Run the Application
 
 ```bash
 python -m uvicorn main:app --reload
@@ -163,42 +200,43 @@ FastAPI provides interactive Swagger documentation.
 
 Open:
 
-```text
-http://127.0.0.1:8000/docs
-```
+**http://127.0.0.1:8000/docs**
 
 ### Authentication APIs
 
 | Method | Endpoint | Description |
-| POST | /register/ | Register a student |
-| POST | /login/ | Login and generate JWT token |
+|---|---|---|
+| POST | `/register/` | Register a student |
+| POST | `/login/` | Login and generate JWT token |
 
 ### Course APIs
 
-| Method | Endpoint | Description |
-| POST | /courses/ | Create a course |
-| GET | /courses/ | Get all courses |
-| GET | /courses/{course_id} | Get course by ID |
-| PUT | /courses/{course_id} | Update course |
-| DELETE | /courses/{course_id} | Delete course |
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/courses/` | Create a course | Admin |
+| GET | `/courses/` | Get all courses | Admin / Student |
+| GET | `/courses/{course_id}` | Get course by ID | Admin / Student |
+| PUT | `/courses/{course_id}` | Update course | Admin |
+| DELETE | `/courses/{course_id}` | Delete course | Admin |
 
 ### Student APIs
 
-| Method | Endpoint | Description |
-| POST | /students/ | Create a student |
-| GET | /students/ | Get all students |
-| GET | /students/{student_id} | Get student by ID |
-| GET | /courses/{course_id}/students | Get students by course |
-| PUT | /students/{student_id} | Update student |
-| DELETE | /students/{student_id} | Delete student |
-| GET | /my-profile/ | Get logged-in student's profile |
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/students/` | Create a student | Admin |
+| GET | `/students/` | Get all students | Admin |
+| GET | `/students/{student_id}` | Get student by ID | Admin / Own Student Record |
+| GET | `/courses/{course_id}/students` | Get students by course | Admin |
+| PUT | `/students/{student_id}` | Update student | Admin |
+| DELETE | `/students/{student_id}` | Delete student | Admin |
+| GET | `/my-profile/` | Get logged-in student's profile | Student |
 
-**Note:** Protected endpoints require a valid JWT access token. Admin and Student permissions are enforced according to their roles.
+**Note:** Protected endpoints require a valid JWT access token. Access is controlled according to the authenticated user's role.
 
 ## 8. Authentication Workflow
 
 1. Admin account is created using the admin creation script.
-2. Student record is created by the Admin.
+2. Admin creates a student record and assigns a course.
 3. Student registers using their student ID and registered email.
 4. User logs in using email and password.
 5. The application verifies the password.
@@ -221,13 +259,15 @@ The application implements:
 
 ## 10. Database and SQL Script
 
-The project includes `schema.sql`, which contains the SQL statements for creating the Courses, Students, and Users tables.
+The project includes `schema.sql`, which contains SQL statements for creating the Courses, Students, and Users tables.
 
 The database is managed using SQLite and SQLAlchemy.
 
+The application creates the database tables automatically using SQLAlchemy metadata during initialization.
+
 ## 11. Testing
 
-All API endpoints were tested using FastAPI Swagger UI.
+API endpoints were tested using FastAPI Swagger UI.
 
 Testing includes:
 
@@ -239,6 +279,7 @@ Testing includes:
 - JWT token authorization.
 - Role-based access restrictions.
 - Student profile access.
+- Invalid input and error handling.
 
 ## 12. Future Enhancements
 
