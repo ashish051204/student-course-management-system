@@ -1,5 +1,6 @@
 
 from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
@@ -31,10 +32,27 @@ from auth import (
 # Create database tables
 Base.metadata.create_all(bind=engine)
 
+
 # Initialize FastAPI
 app = FastAPI(
     title="Student and Course Management System",
     description="API with Admin and Student Role-Based Authentication"
+)
+
+
+# CORS Configuration
+# Allows HTML, CSS and JavaScript frontend to communicate with backend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+        "http://127.0.0.1:5501",
+        "http://localhost:5501"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
 )
 
 
@@ -48,6 +66,7 @@ def home():
 
 
 # ---------------- AUTHENTICATION APIs ----------------
+
 
 # Register Student Account
 @app.post("/register/", status_code=status.HTTP_201_CREATED)
@@ -180,6 +199,7 @@ def login_user(user: LoginRequest, db: Session = Depends(get_db)):
 
 
 # ---------------- COURSE APIs ----------------
+
 
 # Add Course - Admin Only
 @app.post(
@@ -444,6 +464,7 @@ def delete_course(
 
 
 # ---------------- STUDENT APIs ----------------
+
 
 # Add Student - Admin Only
 @app.post(
@@ -750,6 +771,7 @@ def delete_student(
 
 
 # ---------------- STUDENT PROFILE API ----------------
+
 
 # Student can view only their own profile
 @app.get("/my-profile/", response_model=StudentResponse)
