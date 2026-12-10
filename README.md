@@ -1,15 +1,17 @@
 # Student and Course Management System
 
-A backend application developed using **Python, FastAPI, SQLAlchemy, and SQLite** to manage students, courses, and user authentication with role-based access control (RBAC).
+A full-stack Student and Course Management System developed using **Python, FastAPI, SQLAlchemy, SQLite, HTML, CSS, and JavaScript**.
+
+The application manages students, courses, and user authentication with Role-Based Access Control (RBAC).
 
 ## 1. Project Overview
 
-The Student and Course Management System provides REST APIs to manage student records and their associated courses.
+The Student and Course Management System provides REST APIs and a web-based interface to manage student records and their associated courses.
 
 The application supports two user roles:
 
 - **Admin:** Can create, view, update, and delete courses and student records.
-- **Student:** Can view their own profile and associated course information.
+- **Student:** Can view their own profile and assigned course information.
 
 JWT-based authentication secures protected API endpoints.
 
@@ -24,8 +26,11 @@ JWT-based authentication secures protected API endpoints.
 | Pydantic | Data validation |
 | JWT | Authentication |
 | pwdlib | Password hashing |
-| python-dotenv | Environment variable management |
+| HTML5 | Frontend structure |
+| CSS3 | Frontend styling |
+| JavaScript | Frontend functionality |
 | Swagger UI | API documentation and testing |
+| Git & GitHub | Version control |
 
 ## 3. Project Features
 
@@ -46,32 +51,46 @@ JWT-based authentication secures protected API endpoints.
 - Delete student records.
 
 ### Authentication and Authorization
-- Student registration.
 - Admin account creation.
+- Student registration.
 - Login using email and password.
 - JWT access token generation.
 - Secure password hashing.
 - Role-based API access.
 - Students can only view their own information.
 
+### Frontend
+- Admin login and dashboard.
+- Student registration and login.
+- Course management interface.
+- Student management interface.
+- Student profile dashboard.
+- Responsive user interface.
+
 ## 4. Project Structure
 
 ```text
 student-course-management-system/
 │
-├── main.py
-├── database.py
-├── models.py
-├── schemas.py
-├── auth.py
-├── create_admin.py
+├── Backend/
+│   ├── main.py
+│   ├── database.py
+│   ├── models.py
+│   ├── schemas.py
+│   ├── auth.py
+│   ├── create_admin.py
+│   ├── schema.sql
+│   ├── requirements.txt
+│   └── .gitignore
 │
-├── schema.sql
-├── requirements.txt
+├── Frontend/
+│   ├── index.html
+│   ├── styles.css
+│   ├── app.js
+│   └── README-FRONTEND.txt
+│
 ├── README.md
-├── .gitignore
-│
-└── .env               
+└── .gitignore
 ```
 
 ## 5. Database Design
@@ -112,7 +131,7 @@ The application uses SQLite with three main tables.
 - One course can have multiple students.
 - Each student belongs to one course.
 - A student user account is linked to a student record.
-- The `users` table stores authentication details and user roles.
+- The Users table stores authentication details and user roles.
 
 ## 6. Installation and Setup
 
@@ -128,7 +147,13 @@ Navigate into the project directory:
 cd student-course-management-system
 ```
 
-### Step 2: Create a Virtual Environment
+### Step 2: Navigate to Backend
+
+```bash
+cd Backend
+```
+
+### Step 3: Create a Virtual Environment
 
 ```bash
 python -m venv venv
@@ -142,58 +167,149 @@ Activate the virtual environment.
 venv\Scripts\activate
 ```
 
-### Step 3: Install Dependencies
+### Step 4: Install Dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### Step 4: Configure Environment Variables
+### Step 5: Configure Environment Variables
 
-Create a `.env` file in the project root directory.
-
-Add a securely generated secret key:
+If your backend uses environment variables, create a `.env` file inside the `Backend` folder.
 
 ```env
 SECRET_KEY=your_generated_secret_key
 ```
 
-Generate a random key using:
+Generate a secure random key using:
 
 ```bash
 python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
+Keep `.env` private and never commit it to GitHub.
 
-### Step 5: Initialize the Database
+### Step 6: Initialize the Database
 
-Run the following command to create the database tables:
+Run:
 
 ```bash
 python -c "from database import Base, engine; import models; Base.metadata.create_all(bind=engine)"
 ```
 
-### Step 6: Create the Admin Account
+### Step 7: Create the Admin Account
 
 ```bash
 python create_admin.py
 ```
 
-Enter the admin username, email, and password when prompted.
+Enter the Admin username, email, and password when prompted.
 
-### Step 7: Run the Application
+### Step 8: Run the Backend
 
 ```bash
 python -m uvicorn main:app --reload
 ```
 
-The application will start at:
+Backend URL:
+
+http://127.0.0.1:8000
+
+API documentation:
+
+http://127.0.0.1:8000/docs
+
+## 7. Frontend Setup
+
+1. Open the project in VS Code.
+2. Open the `Frontend` folder.
+3. Open `index.html`.
+4. Run it using the VS Code Live Server extension.
+
+The frontend normally runs at:
 
 ```text
-http://127.0.0.1:8000
+http://127.0.0.1:5500
 ```
 
-## 7. API Documentation
+Make sure the FastAPI backend is running before using the frontend.
+
+## 8. Login Credentials (Demo)
+
+The following credentials are provided for demonstration and testing purposes only.
+
+### Admin Login
+
+| Field | Value |
+|---|---|
+| Role | Admin |
+| Email | om@example.com |
+| Password | Pass@123 |
+
+The Admin account must be created using `create_admin.py` with these credentials.
+
+### Student Login
+
+| Field | Value |
+|---|---|
+| Role | Student |
+| Email | ashish@example.com |
+| Password | Pass@123 |
+
+**Important:** The Student login works only after the Admin has created the student record and assigned a course, and the student has completed registration using the matching email and Student ID.
+
+These are demo credentials, not production credentials. Change them before sharing a public deployment.
+
+## 9. Authentication and Registration Workflow
+
+The application follows an Admin-first registration workflow.
+
+### Step 1: Admin Login
+- The Admin account is created using the `create_admin.py` script.
+- The Admin logs in using their email and password.
+- After successful authentication, the Admin dashboard is displayed.
+
+### Step 2: Admin Adds a Student
+- The Admin opens the Student Management section.
+- The Admin enters the student's name and email.
+- The Admin selects an available course.
+- The system generates a unique Student ID.
+- The student record and assigned course are stored in the database.
+
+### Step 3: Student Receives Student ID
+- The Admin shares the generated Student ID with the student.
+- The student uses this ID to register an account.
+
+### Step 4: Student Registration
+- The student opens the registration page.
+- Enters the Student ID provided by the Admin.
+- Enters the same email address registered by the Admin.
+- Chooses a username and password.
+- The backend validates the Student ID and email against the existing student record.
+- If validation succeeds, the Student login account is created.
+
+### Step 5: Student Login
+- The student logs in using their registered email and password.
+- The system identifies the Student role.
+- The Student Dashboard is displayed.
+
+### Step 6: Student Dashboard
+The student can:
+- View personal details.
+- View their assigned course.
+- View course information.
+
+Students cannot create or modify their own course assignments. Course assignment and reassignment are managed by the Admin.
+
+### Security and Validation
+- Students cannot register without an existing student record.
+- Registration email must match the email stored in the student record.
+- Each student can create only one login account.
+- Passwords are securely hashed before storage.
+- JWT authentication protects authorized endpoints.
+- Admin and Student permissions are enforced through role-based access control.
+
+## 10. API Documentation
 
 FastAPI provides interactive Swagger documentation.
 
@@ -232,18 +348,7 @@ Open:
 
 **Note:** Protected endpoints require a valid JWT access token. Access is controlled according to the authenticated user's role.
 
-## 8. Authentication Workflow
-
-1. Admin account is created using the admin creation script.
-2. Admin creates a student record and assigns a course.
-3. Student registers using their student ID and registered email.
-4. User logs in using email and password.
-5. The application verifies the password.
-6. A JWT access token is generated.
-7. The token is used to access protected endpoints.
-8. Role-based authorization controls access to resources.
-
-## 9. Error Handling and Validation
+## 11. Error Handling and Validation
 
 The application implements:
 
@@ -256,17 +361,17 @@ The application implements:
 - Transaction rollback when database operations fail.
 - Appropriate HTTP status codes.
 
-## 10. Database and SQL Script
+## 12. Database and SQL Script
 
 The project includes `schema.sql`, which contains SQL statements for creating the Courses, Students, and Users tables.
 
 The database is managed using SQLite and SQLAlchemy.
 
-The application creates the database tables automatically using SQLAlchemy metadata during initialization.
+The application creates database tables using SQLAlchemy metadata during initialization.
 
-## 11. Testing
+## 13. Testing
 
-API endpoints were tested using FastAPI Swagger UI.
+API endpoints were tested using FastAPI Swagger UI and the frontend.
 
 Testing includes:
 
@@ -274,19 +379,20 @@ Testing includes:
 - Student CRUD operations.
 - Student-course relationships.
 - Admin authentication.
+- Student registration.
 - Student authentication.
 - JWT token authorization.
 - Role-based access restrictions.
 - Student profile access.
 - Invalid input and error handling.
 
-## 12. Future Enhancements
+## 14. Future Enhancements
 
-- Develop a React-based frontend.
 - Add pagination and search functionality.
 - Add password reset functionality.
 - Implement advanced reporting and analytics.
+- Improve frontend functionality and user experience.
 
 ---
 
-**Developed as an internship assignment project.**
+**Developed as a full-stack internship assignment project.**
